@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agra Sweets and Tandoori Menu</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+      background-color: #ffe5b4;
+      color: #333;
+      line-height: 1.3;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .menu-container {
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 40px;
+      background-color: #fff8ee;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-container h1 {
+      font-size: 42px;
+      color: #c44500;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .menu-container h2 {
+      font-size: 28px;
+      margin: 40px 0 20px;
+      color: #d66a00;
+      border-bottom: 2px solid #d66a00;
+      padding-bottom: 5px;
+    }
+
+    .menu-description {
+      text-align: center;
+      font-size: 18px;
+      max-width: 700px;
+      margin: 0 auto 50px auto;
+      color: #555;
+    }
+
+    .menu-item {
+      margin-bottom: 15px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #fff;
+      transition: background-color 0.3s ease;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .menu-item:hover {
+      background-color: #ffe0c2;
+    }
+
+    /* Signature Dish Styling */
+    .menu-item.signature {
+      background-color: #fff1d6;
+      border-left: 5px solid #ff8c00;
+      overflow: hidden;
+    }
+    
+    .menu-item.signature:hover {
+        background-color: #ffead6;
+    }
+    
+    .menu-item.signature::after {
+        content: "Signature";
+        position: absolute;
+        top: 15px;
+        right: -30px;
+        padding: 5px 30px;
+        background: #d66a00;
+        color: white;
+        font-weight: bold;
+        font-size: 12px;
+        transform: rotate(45deg);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .menu-item input[type="checkbox"] {
+      margin-right: 15px;
+      transform: scale(1.3);
+      cursor: pointer;
+    }
+
+    .menu-item .item-details {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-item .title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #222;
+      line-height: 1.3;
+    }
+
+    .menu-item .price {
+      font-weight: bold;
+      color: #c44500;
+      font-size: 18px;
+      position: relative;
+    }
+    
+    .price::after {
+      content: " + tax";
+      font-weight: normal;
+      font-size: 14px;
+      color: #a65a00;
+      margin-left: 4px;
+    }
+
+    .menu-item .description {
+      font-size: 16px;
+      color: #666;
+      margin-top: 6px;
+      line-height: 1.3;
+      font-weight: normal;
+    }
+    
+    .section-spacer {
+        height: 120px;
+        width: 100%;
+        display: block;
+    }
+
+    /* Floating Book Icon Container */
+    .floating-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 100;
+    }
+
+    .floating-book-icon {
+        position: relative;
+        width: 60px;
+        height: 80px;
+        background-color: #d66a00;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s ease, background-color 0.2s ease;
+        padding-top: 10px;
+    }
+
+    .floating-book-icon:hover {
+        transform: translateY(-5px);
+        background-color: #c44500;
+    }
+
+    .floating-book-icon span {
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-top: 5px;
+    }
+
+    .floating-book-icon svg {
+        fill: white;
+        width: 30px;
+        height: 30px;
+    }
+
+    /* Item Count Badge */
+    #item-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background-color: #ff0000;
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: bold;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        opacity: 0;
+        transform: scale(0);
+    }
+
+    #item-count.visible {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* Order Sidebar */
+    .order-sidebar {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 300px;
+        max-height: 0;
+        background-color: #fff8ee;
+        box-shadow: -4px -4px 12px rgba(0, 0, 0, 0.1);
+        z-index: 99;
+        transition: max-height 0.3s ease-in-out;
+        padding: 0 20px;
+        box-sizing: border-box;
+        overflow-y: auto;
+        border-top-left-radius: 10px;
+    }
+    
+    .order-sidebar.open {
+        max-height: 80vh;
+        padding: 20px;
+    }
+
+    .order-sidebar h3 {
+        color: #c44500;
+        border-bottom: 2px solid #d66a00;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-size: 24px;
+        font-weight: 500;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .order-sidebar h3 .close-btn {
+      background: #000;
+      color: white;
+      border: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      line-height: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .order-sidebar h3 .close-btn:hover {
+      background-color: #e60000;
+    }
+
+    #order-list {
+        list-style-type: none;
+        padding: 0;
+    }
+    
+    #order-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px; 
+        padding: 8px 10px;
+        border-radius: 5px;
+        background-color: #fff;
+    }
+
+    #order-list li .item-name {
+        font-weight: 400; 
+        color: #333;
+        font-size: 14px;
+        flex: 1;
+    }
+    
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quantity-control select {
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      padding: 3px 5px;
+      font-size: 12px;
+      width: 45px;
+    }
+    
+    .item-price {
+      color: #c44500;
+      font-weight: bold;
+      font-size: 14px;
+      margin-left: 10px;
+    }
+    
+    .remove-item-btn {
+      background-color: #000;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+      margin-left: 10px;
+    }
+    
+    .remove-item-btn:hover {
+      background-color: #e60000;
+    }
+
+    #order-total {
+        margin-top: 20px;
+        padding-top: 10px;
+        border-top: 2px solid #d66a00;
+        font-size: 20px;
+        font-weight: bold;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+    }
+
+    #order-total #total-price {
+      margin-left: 5px;
+    }
+    
+    #order-total .tax-note {
+      font-size: 14px;
+      font-weight: normal;
+      color: #a65a00;
+      margin-left: 5px;
+    }
+
+    @media (max-width: 480px) {
+      .menu-container {
+        margin: 20px;
+        padding: 20px;
+      }
+      .menu-container h1 {
+        font-size: 32px;
+      }
+      .menu-container h2 {
+        font-size: 24px;
+      }
+      .menu-item {
+        padding: 15px;
+      }
+      .menu-item .title {
+        font-size: 18px;
+      }
+      .menu-item .price {
+        font-size: 14px;
+      }
+      .menu-item .description {
+        font-size: 14px;
+      }
+      .menu-item input[type="checkbox"] {
+        transform: scale(1.1);
+        margin-right: 10px;
+      }
+      .menu-item.signature::after {
+        top: 10px;
+        right: -25px;
+        padding: 3px 25px;
+        font-size: 10px;
+      }
+      .order-sidebar {
+        width: 100%;
+        max-height: 0;
+        border-top-left-radius: 10px;
+      }
+      .order-sidebar.open {
+        max-height: 90vh;
+        padding: 20px;
+      }
+      .floating-book-icon {
+        width: 50px;
+        height: 70px;
+      }
+      .floating-book-icon svg {
+        width: 25px;
+        height: 25px;
+      }
+      .floating-container {
+        bottom: 10px;
+        right: 10px;
+      }
+      #item-count {
+        width: 20px;
+        height: 20px;
+        font-size: 12px;
+        top: -3px;
+        right: -3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-container">
+    <h1>Agra Sweets and Tandoori Menu</h1>
+    <p class="menu-description">Explore our diverse menu, from crispy starters to rich curries. Each dish is crafted with authentic Indian flavors to delight your senses.</p>
+
+    <h2>Starters</h2>
+    <div class="section-spacer"></div>
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="channa-samosa" data-name="Channa Samosa" data-price="7.00" onchange="updateOrder()"/>
+      <label for="channa-samosa" class="item-details">
+        <span class="title">Channa Samosa <span class="price">$7.00</span></span>
+        <span class="description">Crispy patties filled with potatoes and peas</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-pakora" data-name="Paneer Pakora" data-price="11.00" onchange="updateOrder()"/>
+      <label for="paneer-pakora" class="item-details">
+        <span class="title">Paneer Pakora <span class="price">$11.00/lb</span></span>
+        <span class="description">Fresh cottage cheese deep fried fritters</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="aloo-tikki" data-name="Aloo Tikki" data-price="7.00" onchange="updateOrder()"/>
+      <label for="aloo-tikki" class="item-details">
+        <span class="title">Aloo Tikki <span class="price">$7.00</span></span>
+        <span class="description">Potato patties</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="kachori" data-name="Kachori" data-price="7.00" onchange="updateOrder()"/>
+      <label for="kachori" class="item-details">
+        <span class="title">Kachori <span class="price">$7.00</span></span>
+        <span class="description">Flour pastry filled with gram flour</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="vegetable-pakora" data-name="Vegetable Pakora" data-price="8.00" onchange="updateOrder()"/>
+      <label for="vegetable-pakora" class="item-details">
+        <span class="title">Vegetable Pakora <span class="price">$8.00/lb</span></span>
+        <span class="description">Mixed vegetables deep fried fritters</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="dahi-bhalla" data-name="Dahi Bhalla" data-price="9.00" onchange="updateOrder()"/>
+      <label for="dahi-bhalla" class="item-details">
+        <span class="title">Dahi Bhalla <span class="price">$9.00</span></span>
+        <span class="description">Homemade yogurt with lentil patties</span>
+      </label>
+    </div>
+    
+     <div class="menu-item" role="group">
+      <input type="checkbox" id="plate-of-dahi-poori" data-name="Plate of Dahi Poori" data-price="9.00" onchange="updateOrder()"/>
+      <label for="dahi-bhalla" class="item-details">
+        <span class="title">Dahi Poori(Plate)<span class="price"> $9.00</span></span>
+        <span class="description">Hollow puris with spiced potatoes, chickpeas, yogurt and chutneys
+</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="samosa" data-name="Samosa" data-price="1.00" onchange="updateOrder()"/>
+      <label for="dahi-bhalla" class="item-details">
+        <span class="title">Samosa<span class="price"> $1.00/Piece</span></span>
+        <span class="description">Crisp dough with spiced potato filling</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chat-papri" data-name="Chat Papri" data-price="7.00" onchange="updateOrder()"/>
+      <label for="chat-papri" class="item-details">
+        <span class="title">Chat Papri <span class="price">$7.00</span></span>
+        <span class="description">Crunchy hollow shells served with peas, potatoes and spicy water</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="gol-gappa" data-name="Gol Gappa" data-price="7.00" onchange="updateOrder()"/>
+      <label for="gol-gappa" class="item-details">
+        <span class="title">Gol Gappa <span class="price">$7.00</span></span>
+        <span class="description">Crunchy hollow shells served with peas, potatoes and spicy water</span>
+      </label>
+    </div>
+
+    <h2>Tandoori Starters</h2>
+    <p class="menu-description">Enjoy our Tandoori delights!</p>
+    <div class="section-spacer"></div>
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="chicken-tikka" data-name="Chicken Tikka" data-price="16.00" onchange="updateOrder()"/>
+      <label for="chicken-tikka" class="item-details">
+        <span class="title">Chicken Tikka <span class="price">$16.00</span></span>
+        <span class="description">Grilled perfection, boneless chicken with aromatic spices.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-tikka" data-name="Paneer Tikka" data-price="13.00" onchange="updateOrder()"/>
+      <label for="paneer-tikka" class="item-details">
+        <span class="title">Paneer Tikka <span class="price">$13.00</span></span>
+        <span class="description">Smoky delight, cottage cheese marinated and grilled to perfection.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="tandoori-fish" data-name="Tandoori Fish" data-price="13.00" onchange="updateOrder()"/>
+      <label for="tandoori-fish" class="item-details">
+        <span class="title">Tandoori Fish <span class="price">$13.00</span></span>
+        <span class="description">Zesty tandoori charm, fresh fish infused with aromatic spices.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="tandoori-legs" data-name="Tandoori Legs" data-price="5.99" onchange="updateOrder()"/>
+      <label for="tandoori-legs" class="item-details">
+        <span class="title">Tandoori Legs <span class="price">$5.99</span></span>
+        <span class="description">Char-grilled tenderness, succulent chicken legs with secret spices.</span>
+      </label>
+    </div>
+
+    <h2>Daily Specials</h2>
+    <p class="menu-description">Savor Daily Specials—fresh, seasonal surprises for an elevated culinary journey. Explore exquisite flavors at Agra Sweets and Tandoori.</p>
+    <div class="section-spacer"></div>
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="makki-saag" data-name="Makki Roti Saron da Saag" data-price="7.99" onchange="updateOrder()"/>
+      <label for="makki-saag" class="item-details">
+        <span class="title">Makki Roti Saron da Saag <span class="price">$7.99</span></span>
+        <span class="description">Traditional Punjabi comfort—corn flatbread with mustard greens.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="veg-thali" data-name="Veg Thali" data-price="11.00" onchange="updateOrder()"/>
+      <label for="veg-thali" class="item-details">
+        <span class="title">Veg Thali <span class="price">$11.00</span></span>
+        <span class="description">A symphony of flavors on one vegetarian platter</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="plate-of-chana-poori" data-name="Plate of Chana Poori" data-price="11.00" onchange="updateOrder()"/>
+      <label for="plate-of-chana-poori" class="item-details">
+        <span class="title">Plate of Chana Poori <span class="price">$8.00</span></span>
+        <span class="description">Fluffy pooris served with spiced chickpeas
+
+</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="veg-noodles" data-name="Veg Noodles" data-price="7.00" onchange="updateOrder()"/>
+      <label for="veg-noodles" class="item-details">
+        <span class="title">Veg Noodles <span class="price">$7.00</span></span>
+        <span class="description">Wok-tossed perfection—vegetarian noodles for a flavorful experience</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chana-bhatura" data-name="Chana Bhatura" data-price="8.00" onchange="updateOrder()"/>
+      <label for="chana-bhatura" class="item-details">
+        <span class="title">Chana Bhatura <span class="price">$8.00</span></span>
+        <span class="description">Crispy bliss—deep-fried bread paired with spiced chickpeas</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-wrap" data-name="Paneer Tikka Wrap" data-price="9.99" onchange="updateOrder()"/>
+      <label for="paneer-wrap" class="item-details">
+        <span class="title">Paneer Tikka Wrap <span class="price">$9.99</span></span>
+        <span class="description">Spiced paneer delight—wrapped for a quick, flavorful bite</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="nonveg-thali" data-name="Non-Veg Thali" data-price="12.00" onchange="updateOrder()"/>
+      <label for="nonveg-thali" class="item-details">
+        <span class="title">Non-Veg Thali <span class="price">$12.00</span></span>
+        <span class="description">Dive into diverse tastes with our Non-Veg Thali</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-noodles" data-name="Chicken Noodles" data-price="9.00" onchange="updateOrder()"/>
+      <label for="chicken-noodles" class="item-details">
+        <span class="title">Chicken Noodles <span class="price">$9.00</span></span>
+        <span class="description">Wok-tossed delight—tender chicken meets savory noodles.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-naan" data-name="Chicken Naan" data-price="7.99" onchange="updateOrder()"/>
+      <label for="chicken-naan" class="item-details">
+        <span class="title">Chicken Naan <span class="price">$7.99</span></span>
+        <span class="description">Succulent chicken stuffed in soft, oven-baked naan bread.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-tikka-wrap" data-name="Chicken Tikka Wrap" data-price="10.99" onchange="updateOrder()"/>
+      <label for="chicken-tikka-wrap" class="item-details">
+        <span class="title">Chicken Tikka Wrap <span class="price">$10.99</span></span>
+        <span class="description">Grilled perfection—chicken tikka wrapped for on-the-go indulgence</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="plain-rice" data-name="Plain Rice" data-price="6.99" onchange="updateOrder()"/>
+      <label for="plain-rice" class="item-details">
+        <span class="title">Plain Rice <span class="price">$6.99</span></span>
+        <span class="description">Fragrant basmati rice</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="veg-biryani" data-name="Veg Biryani" data-price="9.99" onchange="updateOrder()"/>
+      <label for="veg-biryani" class="item-details">
+        <span class="title">Veg Biryani <span class="price">$9.99</span></span>
+        <span class="description">Fragrant basmati rice infused with vegetables—pure vegetarian bliss</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-biryani" data-name="Chicken Biryani" data-price="10.99" onchange="updateOrder()"/>
+      <label for="chicken-biryani" class="item-details">
+        <span class="title">Chicken Biryani <span class="price">$10.99</span></span>
+        <span class="description">Aromatic basmati rice, tender chicken—a biryani symphony</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="goat-biryani" data-name="Goat Biryani" data-price="11.99" onchange="updateOrder()"/>
+      <label for="goat-biryani" class="item-details">
+        <span class="title">Goat Biryani <span class="price">$11.99</span></span>
+        <span class="description">Rich, flavorful biryani with succulent goat meat—indulge today</span>
+      </label>
+    </div>
+
+    <h2>Vegetarian Specials</h2>
+    <p class="menu-description">Delight in Vegetarian Specials—innovative flavors, fresh ingredients, and culinary excellence. Experience a symphony of plant-based delights at Agra Sweets and Tandoori.</p>
+    <div class="section-spacer"></div>
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="paneer-lababdar" data-name="Paneer Lababdar" data-price="10.99" onchange="updateOrder()"/>
+      <label for="paneer-lababdar" class="item-details">
+        <span class="title">Paneer Lababdar <span class="price">$10.99</span></span>
+        <span class="description">Creamy delight—paneer in a rich, luscious tomato gravy.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="shahi-paneer" data-name="Shahi Paneer" data-price="10.99" onchange="updateOrder()"/>
+      <label for="shahi-paneer" class="item-details">
+        <span class="title">Shahi Paneer <span class="price">$10.99</span></span>
+        <span class="description">Royal treat—paneer in a decadent, aromatic cashew sauce</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="achari-paneer" data-name="Achari Paneer" data-price="10.99" onchange="updateOrder()"/>
+      <label for="achari-paneer" class="item-details">
+        <span class="title">Achari Paneer <span class="price">$10.99</span></span>
+        <span class="description">Tangy twist—paneer infused with pickle spices</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="karahi-paneer" data-name="Karahi Paneer" data-price="10.99" onchange="updateOrder()"/>
+      <label for="karahi-paneer" class="item-details">
+        <span class="title">Karahi Paneer <span class="price">$10.99</span></span>
+        <span class="description">Wok-charmed paneer—bold flavors in a sizzling karahi</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="matar-paneer" data-name="Matar Paneer" data-price="10.99" onchange="updateOrder()"/>
+      <label for="matar-paneer" class="item-details">
+        <span class="title">Matar Paneer <span class="price">$10.99</span></span>
+        <span class="description">Green peas and paneer in a spiced tomato gravy</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="palak-paneer" data-name="Palak Paneer" data-price="10.99" onchange="updateOrder()"/>
+      <label for="palak-paneer" class="item-details">
+        <span class="title">Palak Paneer <span class="price">$10.99</span></span>
+        <span class="description">Spinach-infused paneer in a vibrant green curry</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="mixed-vegetable" data-name="Mixed Vegetable" data-price="10.99" onchange="updateOrder()"/>
+      <label for="mixed-vegetable" class="item-details">
+        <span class="title">Mixed Vegetable <span class="price">$10.99</span></span>
+        <span class="description">A medley of seasonal vegetables in a rich masala sauce</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="bhartha" data-name="Bhartha" data-price="10.99" onchange="updateOrder()"/>
+      <label for="bhartha" class="item-details">
+        <span class="title">Bhartha <span class="price">$10.99</span></span>
+        <span class="description">Smoky goodness—roasted and mashed eggplant.</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="dal-makhani" data-name="Dal Makhani" data-price="10.99" onchange="updateOrder()"/>
+      <label for="dal-makhani" class="item-details">
+        <span class="title">Dal Makhani <span class="price">$10.99</span></span>
+        <span class="description">Creamy black lentils slow-cooked for rich, velvety texture</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="kadhi-pakora" data-name="Kadhi Pakora" data-price="10.99" onchange="updateOrder()"/>
+      <label for="kadhi-pakora" class="item-details">
+        <span class="title">Kadhi Pakora <span class="price">$10.99</span></span>
+        <span class="description">Tangy gram flour curry with deep-fried pakoras</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-bhurji" data-name="Paneer Bhurji" data-price="15.99" onchange="updateOrder()"/>
+      <label for="paneer-bhurji" class="item-details">
+        <span class="title">Paneer Bhurji <span class="price">$15.99</span></span>
+        <span class="description">Scrambled spiced paneer—quick, flavorful, and satisfying</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="baingan-masala" data-name="Baingan Masala" data-price="10.99" onchange="updateOrder()"/>
+      <label for="baingan-masala" class="item-details">
+        <span class="title">Baingan Masala <span class="price">$10.99</span></span>
+        <span class="description">Eggplant delight—succulent baingan in a spiced masala</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="aloo-gobhi" data-name="Aloo Gobhi" data-price="10.99" onchange="updateOrder()"/>
+      <label for="aloo-gobhi" class="item-details">
+        <span class="title">Aloo Gobhi <span class="price">$10.99</span></span>
+        <span class="description">Classic comfort—potatoes and cauliflower in aromatic spices</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="aloo-jeera" data-name="Aloo Jeera" data-price="10.99" onchange="updateOrder()"/>
+      <label for="aloo-jeera" class="item-details">
+        <span class="title">Aloo Jeera <span class="price">$10.99</span></span>
+        <span class="description">Cumin-spiced potatoes—simple, flavorful, and satisfying</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="malai-kofta" data-name="Malai Kofta" data-price="10.99" onchange="updateOrder()"/>
+      <label for="malai-kofta" class="item-details">
+        <span class="title">Malai Kofta <span class="price">$10.99</span></span>
+        <span class="description">Creamy richness—vegetable dumplings in a cashew sauce</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="methi-malai-matar" data-name="Methi Malai Matar" data-price="10.99" onchange="updateOrder()"/>
+      <label for="methi-malai-matar" class="item-details">
+        <span class="title">Methi Malai Matar <span class="price">$10.99</span></span>
+        <span class="description">Fenugreek-infused green peas in a creamy sauce</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-tikka-masala" data-name="Paneer Tikka Masala" data-price="10.99" onchange="updateOrder()"/>
+      <label for="paneer-tikka-masala" class="item-details">
+        <span class="title">Paneer Tikka Masala <span class="price">$10.99</span></span>
+        <span class="description">Grilled paneer in a luscious, spiced tomato masala.</span>
+      </label>
+    </div>
+    
+    <h2>Non-Veg Specials</h2>
+    <p class="menu-description">Satisfy carnivorous cravings with our Non-Veg Specials—tandoori delights to flavorful curries. Indulge in richness at Agra Sweets and Tandoori.</p>
+    <div class="section-spacer"></div>
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="chicken-tikka-lababdar" data-name="Chicken Tikka Lababdar" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chicken-tikka-lababdar" class="item-details">
+        <span class="title">Chicken Tikka Lababdar <span class="price">$15.99</span></span>
+        <span class="description">Creamy bliss—grilled chicken tikka in luscious tomato gravy</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="butter-chicken" data-name="Butter Chicken" data-price="15.99" onchange="updateOrder()"/>
+      <label for="butter-chicken" class="item-details">
+        <span class="title">Butter Chicken <span class="price">$15.99</span></span>
+        <span class="description">Rich and velvety—succulent chicken in buttery tomato sauce</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-curry" data-name="Chicken Curry" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chicken-curry" class="item-details">
+        <span class="title">Chicken Curry <span class="price">$15.99</span></span>
+        <span class="description">Classic comfort—tender chicken in a spiced curry</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="karahi-chicken" data-name="Karahi Chicken" data-price="15.99" onchange="updateOrder()"/>
+      <label for="karahi-chicken" class="item-details">
+        <span class="title">Karahi Chicken <span class="price">$15.99</span></span>
+        <span class="description">Wok-charmed perfection—bold flavors in sizzling karahi</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-vindaloo" data-name="Chicken Vindaloo" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chicken-vindaloo" class="item-details">
+        <span class="title">Chicken Vindaloo <span class="price">$15.99</span></span>
+        <span class="description">Fiery delight—chicken marinated in a spicy vindaloo sauce</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="goat-vindallo" data-name="Goat Vindallo" data-price="15.99" onchange="updateOrder()"/>
+      <label for="goat-vindallo" class="item-details">
+        <span class="title">Goat Vindallo <span class="price">$15.99</span></span>
+        <span class="description">Spicy goat curry—an explosion of intense flavors</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-saag" data-name="Chicken Saag" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chicken-saag" class="item-details">
+        <span class="title">Chicken Saag <span class="price">$15.99</span></span>
+        <span class="description">Succulent chicken in a vibrant and hearty spinach curry</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chilly-chicken" data-name="Chilly Chicken" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chilly-chicken" class="item-details">
+        <span class="title">Chilly Chicken <span class="price">$15.99</span></span>
+        <span class="description">Spicy and tangy stir-fried chicken—crispy perfection</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-tikka-masala" data-name="Chicken Tikka Masala" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chicken-tikka-masala" class="item-details">
+        <span class="title">Chicken Tikka Masala <span class="price">$15.99</span></span>
+        <span class="description">Grilled chicken in a luscious, spiced tomato masala</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="achari-chicken" data-name="Achari Chicken" data-price="15.99" onchange="updateOrder()"/>
+      <label for="achari-chicken" class="item-details">
+        <span class="title">Achari Chicken <span class="price">$15.99</span></span>
+        <span class="description">Tangy twist—chicken infused with pickle spices</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="goat-curry" data-name="Goat Curry" data-price="15.99" onchange="updateOrder()"/>
+      <label for="goat-curry" class="item-details">
+        <span class="title">Goat Curry <span class="price">$15.99</span></span>
+        <span class="description">Tender goat meat in a rich and flavorful curry</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="karahi-goat" data-name="Karahi Goat" data-price="15.99" onchange="updateOrder()"/>
+      <label for="karahi-goat" class="item-details">
+        <span class="title">Karahi Goat <span class="price">$15.99</span></span>
+        <span class="description">Wok-charmed goat curry—bold, flavorful, and aromatic</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="goat-saag" data-name="Goat Saag" data-price="15.99" onchange="updateOrder()"/>
+      <label for="goat-saag" class="item-details">
+        <span class="title">Goat Saag <span class="price">$15.99</span></span>
+        <span class="description">Hearty and vibrant goat curry with spinach</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="chicken-korma" data-name="Chicken Korma" data-price="15.99" onchange="updateOrder()"/>
+      <label for="chicken-korma" class="item-details">
+        <span class="title">Chicken Korma <span class="price">$15.99</span></span>
+        <span class="description">Fragrant and creamy—chicken in a luxurious nut sauce</span>
+      </label>
+    </div>
+    
+    <h2>Naan & Breads</h2>
+    <p class="menu-description">Experience the art of Indian baking—soft Naans, flaky Parathas. Elevate your meal at Agra Sweets and Tandoori.</p>
+    <div class="section-spacer"></div>
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="garlic-naan" data-name="Garlic Naan" data-price="4.50" onchange="updateOrder()"/>
+      <label for="garlic-naan" class="item-details">
+        <span class="title">Garlic Naan <span class="price">$4.50</span></span>
+        <span class="description">Aromatic naan infused with the rich essence of garlic</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="plain-naan" data-name="Plain Naan" data-price="3.00" onchange="updateOrder()"/>
+      <label for="plain-naan" class="item-details">
+        <span class="title">Plain Naan <span class="price">$3.00</span></span>
+        <span class="description">Soft and fluffy oven-baked bread, a perfect accompaniment to any dish</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="butter-naan" data-name="Butter Naan" data-price="3.50" onchange="updateOrder()"/>
+      <label for="butter-naan" class="item-details">
+        <span class="title">Butter Naan <span class="price">$3.50</span></span>
+        <span class="description">A soft, oven-baked naan generously brushed with butter</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-naan" data-name="Paneer Naan" data-price="5.00" onchange="updateOrder()"/>
+      <label for="paneer-naan" class="item-details">
+        <span class="title">Paneer Naan <span class="price">$5.00</span></span>
+        <span class="description">Soft naan stuffed with crumbled paneer</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="aloo-paratha" data-name="Aloo Paratha" data-price="7.99" onchange="updateOrder()"/>
+      <label for="aloo-paratha" class="item-details">
+        <span class="title">Plate of Aloo Paratha <span class="price">$7.99</span></span>
+        <span class="description">Whole wheat flatbread stuffed with spiced potatoes</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="gobhi-paratha" data-name="Gobhi Paratha" data-price="7.99" onchange="updateOrder()"/>
+      <label for="gobhi-paratha" class="item-details">
+        <span class="title">Plate of Gobhi Paratha <span class="price">$7.99</span></span>
+        <span class="description">Whole wheat flatbread stuffed with spiced cauliflower</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="paneer-paratha" data-name="Paneer Paratha" data-price="7.99" onchange="updateOrder()"/>
+      <label for="paneer-paratha" class="item-details">
+        <span class="title">Plate of Paneer Paratha <span class="price">$7.99</span></span>
+        <span class="description">Whole wheat flatbread stuffed with spiced paneer</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="mooli-paratha" data-name="Mooli Paratha" data-price="7.99" onchange="updateOrder()"/>
+      <label for="mooli-paratha" class="item-details">
+        <span class="title">Plate of Mooli Paratha <span class="price">$7.99</span></span>
+        <span class="description">Whole wheat flatbread stuffed with spiced paneer</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="onion-kulcha" data-name="Onion Kulcha" data-price="5.00" onchange="updateOrder()"/>
+      <label for="onion-kulcha" class="item-details">
+        <span class="title">Onion Kulcha <span class="price">$5.00</span></span>
+        <span class="description">Soft bread stuffed with finely chopped onions and spices</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="amritsari-kulcha" data-name="Amritsari Kulcha" data-price="9.00" onchange="updateOrder()"/>
+      <label for="amritsari-kulcha" class="item-details">
+        <span class="title">Plate of Amritsari Kulcha <span class="price">$9.00</span></span>
+        <span class="description">Stuffed tandoori bread with spiced potatoes</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="plain-paratha" data-name="Plain Paratha" data-price="3.50" onchange="updateOrder()"/>
+      <label for="plain-paratha" class="item-details">
+        <span class="title">Plain Paratha <span class="price">$3.50</span></span>
+        <span class="description">Flaky, multi-layered whole wheat flatbread</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="plain-roti" data-name="Plain Roti" data-price="2.00" onchange="updateOrder()"/>
+      <label for="plain-roti" class="item-details">
+        <span class="title">Plain Roti <span class="price">$2.00</span></span>
+        <span class="description">A simple, unleavened whole wheat bread</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="butter-roti" data-name="Butter Roti" data-price="2.50" onchange="updateOrder()"/>
+      <label for="butter-roti" class="item-details">
+        <span class="title">Butter Roti <span class="price">$2.50</span></span>
+        <span class="description">A simple, unleavened whole wheat bread with butter</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="puri" data-name="Puri" data-price="2.00" onchange="updateOrder()"/>
+      <label for="puri" class="item-details">
+        <span class="title">Puri <span class="price">$2.00</span></span>
+        <span class="description">Deep-fried, fluffy whole wheat bread</span>
+      </label>
+    </div>
+    
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="bhatura" data-name="Bhatura" data-price="3.50" onchange="updateOrder()"/>
+      <label for="bhatura" class="item-details">
+        <span class="title">Bhatura <span class="price">$3.50</span></span>
+        <span class="description">Soft and fluffy deep-fried leavened bread</span>
+      </label>
+    </div>
+
+    <h2>Beverages & Desserts</h2>
+    <p class="menu-description">Indulge in sweet delights and refreshing drinks—the perfect end to a perfect meal at Agra Sweets and Tandoori.</p>
+    <div class="section-spacer"></div>
+
+    <div class="menu-item signature" role="group">
+      <input type="checkbox" id="mango-shake" data-name="Mango Shake" data-price="3.99" onchange="updateOrder()"/>
+      <label for="mango-shake" class="item-details">
+        <span class="title">Mango Shake <span class="price">$3.99</span></span>
+        <span class="description">Refreshing blend of ripe mangoes—a pure tropical delight.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="mango-lassi" data-name="Mango Lassi" data-price="3.99" onchange="updateOrder()"/>
+      <label for="mango-lassi" class="item-details">
+        <span class="title">Mango Lassi <span class="price">$3.99</span></span>
+        <span class="description">Creamy yogurt meets sweet mango—a luscious fusion.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="lassi" data-name="Lassi" data-price="3.99" onchange="updateOrder()"/>
+      <label for="lassi" class="item-details">
+        <span class="title">Lassi <span class="price">$3.99</span></span>
+        <span class="description">Classic yogurt drink—cool, creamy, and utterly satisfying.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="royal-falooda" data-name="Royal Falooda" data-price="7.99" onchange="updateOrder()"/>
+      <label for="royal-falooda" class="item-details">
+        <span class="title">Royal Falooda <span class="price">$7.99</span></span>
+        <span class="description">A rich, layered dessert with vermicelli, basil seeds, and ice cream.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="masala-tea" data-name="Masala Tea" data-price="2.00" onchange="updateOrder()"/>
+      <label for="masala-tea" class="item-details">
+        <span class="title">Masala Tea <span class="price">$2.00</span></span>
+        <span class="description">Fragrant blend of spices in warm, comforting tea.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="bottled-water" data-name="Bottled Water" data-price="1.00" onchange="updateOrder()"/>
+      <label for="bottled-water" class="item-details">
+        <span class="title">Bottled Water <span class="price">$1.00</span></span>
+        <span class="description">Crisp and refreshing—pure hydration in every sip.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="soft-drink" data-name="Soft Drink" data-price="1.00" onchange="updateOrder()"/>
+      <label for="soft-drink" class="item-details">
+        <span class="title">Soft Drink <span class="price">$1.00</span></span>
+        <span class="description">Assorted flavors to complement your meal.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="gajar-halwa" data-name="Gajar Halwa" data-price="10.99" onchange="updateOrder()"/>
+      <label for="gajar-halwa" class="item-details">
+        <span class="title">Gajar Halwa <span class="price">$10.99/lb</span></span>
+        <span class="description">Sweet indulgence—carrot pudding with nuts and sugar.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="hot-gulab-jamun" data-name="Hot Gulab Jamun" data-price="2.00" onchange="updateOrder()"/>
+      <label for="hot-gulab-jamun" class="item-details">
+        <span class="title">Hot Gulab Jamun <span class="price">$2.00</span></span>
+        <span class="description">Warm, syrup-soaked dumplings—sweet perfection.</span>
+      </label>
+    </div>
+
+    <div class="menu-item" role="group">
+      <input type="checkbox" id="ras-malai" data-name="Ras Malai" data-price="2.50" onchange="updateOrder()"/>
+      <label for="ras-malai" class="item-details">
+        <span class="title">Ras Malai <span class="price">$2.50</span></span>
+        <span class="description">Delicate cheese dumplings in saffron-infused milk—pure bliss.</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="floating-container">
+    <div class="floating-book-icon" onclick="toggleSidebar()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M96 0C60.7 0 32 28.7 32 64V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V64c0-35.3-28.7-64-64-64H96zM272 256H160c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32zm32-96c0 17.7-14.3 32-32 32H160c-17.7 0-32-14.3-32-32s14.3-32 32-32h80c17.7 0 32 14.3 32 32zM160 384h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H160c-17.7 0-32 14.3-32 32s14.3 32 32 32z"/></svg>
+        <span>MENU</span>
+        <span id="item-count">0</span>
+    </div>
+  </div>
+
+  <div class="order-sidebar" id="order-sidebar">
+    <h3>Your Order <button class="close-btn" onclick="toggleSidebar()">&times;</button></h3>
+    <ul id="order-list"></ul>
+    <div id="order-total">
+        <span>Total:</span>
+        <span id="total-price">$0.00</span>
+        <span class="tax-note">plus tax</span>
+    </div>
+  </div>
+
+  <script>
+    let orderMap = {};
+
+    function updateOrder() {
+        const orderList = document.getElementById('order-list');
+        const totalPriceElement = document.getElementById('total-price');
+        const itemCountBadge = document.getElementById('item-count');
+        
+        let newOrderMap = {};
+        
+        const checkboxes = document.querySelectorAll('.menu-item input[type="checkbox"]');
+        
+        checkboxes.forEach(checkbox => {
+            const id = checkbox.id;
+            if (checkbox.checked) {
+                newOrderMap[id] = {
+                    name: checkbox.getAttribute('data-name'),
+                    price: parseFloat(checkbox.getAttribute('data-price')),
+                    // Ensure the quantity is maintained if the item was already in the order
+                    quantity: (orderMap[id] ? orderMap[id].quantity : 1)
+                };
+            }
+        });
+
+        orderMap = newOrderMap;
+
+        orderList.innerHTML = '';
+        let total = 0;
+        let itemCount = 0;
+
+        const orderedItems = Object.keys(orderMap);
+
+        if (orderedItems.length === 0) {
+            orderList.innerHTML = '<li>No items selected yet.</li>';
+            itemCountBadge.classList.remove('visible');
+        } else {
+            itemCountBadge.classList.add('visible');
+            orderedItems.forEach(id => {
+                const item = orderMap[id];
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                itemCount += item.quantity;
+                
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `
+                    <span class="item-name">${item.name}</span>
+                    <div class="quantity-control">
+                        <select onchange="updateQuantity('${id}', this.value)">
+                            ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(q => 
+                                `<option value="${q}" ${q === item.quantity ? 'selected' : ''}>x${q}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+                    <span class="item-price">$${itemTotal.toFixed(2)}</span>
+                    <button class="remove-item-btn" onclick="removeItem('${id}')">x</button>
+                `;
+                orderList.appendChild(listItem);
+            });
+        }
+        
+        itemCountBadge.textContent = itemCount;
+        totalPriceElement.textContent = `$${total.toFixed(2)}`;
+    }
+
+    function updateQuantity(id, quantity) {
+        if (orderMap[id]) {
+            orderMap[id].quantity = parseInt(quantity, 10);
+            updateOrder();
+        }
+    }
+    
+    function removeItem(id) {
+        const checkbox = document.getElementById(id);
+        if (checkbox) {
+            checkbox.checked = false;
+        }
+        delete orderMap[id];
+        updateOrder(); // Now this function does not close the sidebar.
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('order-sidebar');
+      sidebar.classList.toggle('open');
+    }
+
+    window.onload = updateOrder;
+  </script>
+</body>
+</html>
